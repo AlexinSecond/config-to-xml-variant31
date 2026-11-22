@@ -73,6 +73,9 @@ def language_parser():
 def syntax_error(error, text):
     """Turn Lark diagnostics into a short location and expected tokens."""
     expected = getattr(error, "expected", getattr(error, "allowed", set()))
+    interactive = getattr(error, "interactive_parser", None)
+    if interactive is not None:
+        expected = interactive.accepts()
     labels = sorted(TOKEN_LABELS.get(item, item) for item in expected)
     detail = "Syntax error"
     if labels:

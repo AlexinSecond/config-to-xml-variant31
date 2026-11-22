@@ -110,3 +110,9 @@ class ParserTests(unittest.TestCase):
             parse("{\n A = 1;\n")
         self.assertEqual(caught.exception.line, 3)
         self.assertEqual(caught.exception.column, 1)
+
+    def test_missing_semicolon_message(self):
+        """The diagnostic identifies the missing delimiter precisely."""
+        with self.assertRaises(ConfigError) as caught:
+            parse("{ A = 8080\n}")
+        self.assertIn("expected ;", str(caught.exception))

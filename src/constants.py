@@ -31,6 +31,6 @@ def resolve(document):
         if declaration.name in constants:
             raise ConfigError(f"Duplicate constant: {declaration.name}",
                               declaration.line, declaration.column)
-        constants[declaration.name] = resolve_value(declaration.value,
-                                                     constants)
+        value = resolve_value(declaration.value, constants)
+        constants[declaration.name] = value
     return resolve_value(document.root, constants)
