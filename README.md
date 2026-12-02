@@ -1,203 +1,263 @@
-Домашняя работа по конфигурационному управлению. Вариант 31
+# Перевод конфигурации в XML
 
-Программа переводит учебный конфигурационный язык в XML.
-Читает входной файл, проверяет синтаксис, подставляет константы
-и сохраняет результат в выходной файл. Ошибки показываются
-с номером строки и столбца.
+**Конфигурационное управление · Вариант 31**
 
-Разбор выполняется специализированной библиотекой Lark.
-Грамматика хранится отдельно в src/grammar.lark.
-Работа выполнена по варианту 31, страницы 64–65 сборника домашних заданий.
+Программа читает файл на учебном языке, проверяет синтаксис, подставляет константы и сохраняет результат в XML. Для разбора используется библиотека **Lark**. Ошибки языка выводятся с номером строки и столбца.
 
-Подготовка в Windows
+[Быстрый запуск](#быстрый-запуск) · [Команды](#команды) · [Язык](#язык-конфигурации) · [Проверка](#проверка) · [Документация](#документация)
 
-Нужен Python 3.10 или новее. Откройте PowerShell в папке проекта,
-где находятся setup.bat и run.bat. Один раз выполните:
+## Быстрый запуск
 
-    .\setup.bat
+Нужен **Python 3.10 или новее**. Интернет требуется только для установки Lark 1.3.1. Linux и Graphviz не нужны.
 
-Скрипт создаёт .venv и устанавливает Lark 1.3.1 из requirements.txt.
-Для установки нужен интернет. После подготовки программа работает
-без интернета. Сборка, Linux и Graphviz не требуются.
+Скачайте проект или клонируйте репозиторий:
 
-Если Python не находится, задайте путь к своему интерпретатору:
+```powershell
+git clone https://github.com/AlexinSecond/config-to-xml-variant31.git
+cd config-to-xml-variant31
+```
 
-    $env:PYTHON_EXE = "C:\Users\etadl\AppData\Local\Programs\Python\Python314\python.exe"
-    .\setup.bat
+Если проект уже скачан, откройте PowerShell в его папке. Выполните по очереди:
 
-После подготовки run.bat и test.bat используют .venv автоматически.
-При переносе проекта на другой компьютер выполните setup.bat заново.
+```powershell
+.\setup.bat
+.\test.bat
+.\run.bat --input examples/server.cfg --output output/server.xml
+```
 
-Основные команды
+Посмотрите созданный XML:
 
-Показать справку:
+```powershell
+Get-Content .\output\server.xml -Encoding UTF8
+```
 
-    .\run.bat --help
+После подготовки run.bat и test.bat автоматически используют окружение .venv. При переносе проекта на другой компьютер выполните setup.bat заново.
 
-Перевести настройки сервера в XML:
+<details>
+<summary>Если Windows не находит Python</summary>
 
-    .\run.bat --input examples/server.cfg --output output/server.xml
+Укажите полный путь к своему python.exe. Например, для установленного Python 3.14:
 
-Прочитать результат:
+```powershell
+$env:PYTHON_EXE = "$env:LOCALAPPDATA\Programs\Python\Python314\python.exe"
+.\setup.bat
+```
 
-    Get-Content .\output\server.xml -Encoding UTF8
+Если Python установлен в другом месте, замените путь.
 
-Открыть XML в программе, назначенной в Windows:
+</details>
 
-    Invoke-Item .\output\server.xml
+## Команды
 
-Перевести описание учебного курса:
+### Справка
 
-    .\run.bat -i examples/course.cfg -o output/course.xml
+```powershell
+.\run.bat --help
+```
 
-Запустить оба примера:
+### Примеры конфигураций
 
-    .\scripts\demo.bat
+Настройки сервера:
 
-Проверить простой пример всех типов:
+```powershell
+.\run.bat --input examples/server.cfg --output output/server.xml
+```
 
-    .\run.bat -i examples/minimal.cfg -o output/minimal.xml
+Описание учебного курса:
 
-Проверить константы разных типов:
+```powershell
+.\run.bat -i examples/course.cfg -o output/course.xml
+```
 
-    .\run.bat -i examples/constants.cfg -o output/constants.xml
+Простой пример всех типов и пример констант:
 
-Параметры
+```powershell
+.\run.bat -i examples/minimal.cfg -o output/minimal.xml
+.\run.bat -i examples/constants.cfg -o output/constants.xml
+```
 
---input или -i: путь к входному файлу UTF-8. Обязательный параметр.
---output или -o: путь к выходному XML-файлу. Обязательный параметр.
---help или -h: справка.
+Оба предметных примера одним скриптом:
 
-Пути с пробелами заключайте в кавычки. Вход и выход должны быть
-разными файлами. Относительные пути при запуске через run.bat
-отсчитываются от папки проекта.
+```powershell
+.\scripts\demo.bat
+```
 
-Язык конфигурации
+Открыть результат в программе, назначенной в Windows:
 
-Комментарий начинается с || и продолжается до конца строки.
-Числа: 42, -3.5, .75, 2., 1e3.
-Строка: [[Это строка]].
-Массив: (1, 2, [[три]]).
-Словарь: { PORT = 8080; NAME = [[Сервер]]; }.
-Имена: только большие латинские буквы, например PORT или NAME.
-Константа объявляется как PORT: 8080 и используется как $PORT$.
-Массивы и словари могут содержать другие массивы и словари.
+```powershell
+Invoke-Item .\output\server.xml
+```
 
-Пример входа:
+### Параметры запуска
 
-    || Настройки сервера
-    PORT: 8080
-    {
-        NAME = [[Мой сервер]];
-        PORT = $PORT$;
-        HOSTS = ([[localhost]], [[example.org]]);
-    }
+| Параметр | Назначение | Обязательный |
+| --- | --- | --- |
+| --input, -i | Входной файл в UTF-8 | Да |
+| --output, -o | Выходной XML-файл | Да |
+| --help, -h | Справка | Нет |
 
-Принятые правила
+Пути с пробелами заключайте в кавычки. Вход и выход должны быть разными файлами. При запуске через run.bat относительные пути отсчитываются от папки проекта.
 
-В начале файла идут объявления констант, после них — одно итоговое
-значение. Константу нужно объявить до использования. Повторные
-объявления и повторные ключи в одном словаре запрещены.
-После последнего элемента массива запятая не ставится.
-Эти случаи не детализированы в задании и описаны в docs/language.md.
+## Язык конфигурации
 
-В XML сохраняются типы и порядок значений. Корень называется config.
-Числа записываются в number, строки в string, массивы в array/item,
-словари в dictionary/entry. Имя поля находится в атрибуте name.
-Константы подставляются до записи. Комментарии в XML не переносятся.
+Пример входного файла:
 
-Проверка
+```text
+|| Настройки сервера
+PORT: 8080
+{
+    NAME = [[Мой сервер]];
+    PORT = $PORT$;
+    HOSTS = ([[localhost]], [[example.org]]);
+}
+```
 
-    .\test.bat
+| Конструкция | Пример |
+| --- | --- |
+| Число | 42, -3.5, .75, 2., 1e3 |
+| Строка | [[Это строка]] |
+| Массив | (1, 2, [[три]]) |
+| Словарь | { PORT = 8080; NAME = [[Сервер]]; } |
+| Объявление константы | PORT: 8080 |
+| Использование константы | $PORT$ |
 
-В конце должно быть OK. Тесты проверяют все конструкции языка,
-вложенность, константы, ошибки, XML и работу с файлами.
+Комментарии начинаются с двух вертикальных черт и идут до конца строки. Имена состоят только из больших латинских букв. Массивы и словари могут содержать вложенные массивы и словари.
 
-Демонстрация неправильного ввода:
+### Правила обработки
 
-    .\scripts\demo_errors.bat
+- Сначала идут объявления констант, затем одно итоговое значение.
+- Константу нужно объявить до использования.
+- Повторные объявления и повторные ключи в одном словаре запрещены.
+- После последнего элемента массива запятая не ставится.
 
-Здесь сообщения об ошибках ожидаются. Итоговая строка:
+Эти случаи не детализированы в задании. Принятые решения описаны в [описании языка](docs/language.md).
+
+### Как устроен результат
+
+Корневой элемент XML называется config. Типы и порядок значений сохраняются, константы заменяются своими значениями, комментарии не переносятся.
+
+| Значение | Представление в XML |
+| --- | --- |
+| Число | number |
+| Строка | string |
+| Массив | array с элементами item |
+| Словарь | dictionary с элементами entry; имя поля — в атрибуте name |
+
+## Проверка
+
+### Автоматические тесты
+
+```powershell
+.\test.bat
+```
+
+Ожидаемый результат: **59 тестов, OK**. Проверяются синтаксис, вложенность, константы, ошибки, XML и работа с файлами.
+
+### Обработка ошибок
+
+```powershell
+.\scripts\demo_errors.bat
+```
+
+Сообщения об ошибках здесь ожидаются. В конце должна появиться строка:
+
+```text
 All expected errors were handled.
+```
 
-Отдельная синтаксическая ошибка:
+<details>
+<summary>Команды для проверки каждой ошибки отдельно</summary>
 
-    .\run.bat -i examples/errors/missing_semicolon.cfg -o output/error.xml
+Пропущена точка с запятой:
+
+```powershell
+.\run.bat -i examples/errors/missing_semicolon.cfg -o output/error.xml
+```
 
 Неизвестная константа:
 
-    .\run.bat -i examples/errors/unknown_constant.cfg -o output/error.xml
+```powershell
+.\run.bat -i examples/errors/unknown_constant.cfg -o output/error.xml
+```
 
 Неправильное имя:
 
-    .\run.bat -i examples/errors/invalid_name.cfg -o output/error.xml
+```powershell
+.\run.bat -i examples/errors/invalid_name.cfg -o output/error.xml
+```
 
 Повторное объявление константы:
 
-    .\run.bat -i examples/errors/duplicate_constant.cfg -o output/error.xml
+```powershell
+.\run.bat -i examples/errors/duplicate_constant.cfg -o output/error.xml
+```
+
+</details>
 
 Код завершения можно посмотреть сразу после команды:
 
-    $LASTEXITCODE
+```powershell
+$LASTEXITCODE
+```
 
-0 — успех, 1 — ошибка языка или файла, 2 — неправильные параметры.
-Ошибка не изменяет исходный файл и не затирает предыдущий результат.
-Успешный запуск заменяет выходной файл новым XML.
+| Код | Результат |
+| --- | --- |
+| 0 | Успех |
+| 1 | Ошибка языка или файла |
+| 2 | Неправильные параметры запуска |
 
-Linux и macOS
+Ошибка не изменяет исходный файл и не затирает предыдущий результат. Успешный запуск заменяет выходной файл новым XML.
 
-    sh setup.sh
-    sh run.sh -i examples/server.cfg -o output/server.xml
-    .venv/bin/python -m unittest discover -s tests -v
-    sh scripts/demo.sh
-    .venv/bin/python scripts/demo_errors.py
+## Файлы проекта
 
-Основные файлы и функции
+| Файл | За что отвечает |
+| --- | --- |
+| [src/__main__.py](src/__main__.py) | main — запуск и обработка ошибок |
+| [src/cli.py](src/cli.py) | parse_args — параметры запуска |
+| [src/grammar.lark](src/grammar.lark) | Грамматика языка для Lark |
+| [src/parser.py](src/parser.py) | parse, BuildTree — разбор и дерево значений |
+| [src/model.py](src/model.py) | Value, Binding, Document — структуры данных |
+| [src/constants.py](src/constants.py) | resolve, resolve_value — подстановка констант |
+| [src/xml_writer.py](src/xml_writer.py) | to_element, to_xml — формирование XML |
+| [src/application.py](src/application.py) | convert_file, save_xml — чтение и запись |
+| [src/errors.py](src/errors.py) | ConfigError — ошибка со строкой и столбцом |
 
-src/__main__.py: main — запуск и обработка ошибок.
-src/cli.py: parse_args — параметры входного и выходного файлов.
-src/grammar.lark — грамматика для Lark.
-src/parser.py: parse, BuildTree — разбор и построение дерева значений.
-src/model.py: Value, Binding, Document — структуры данных.
-src/constants.py: resolve, resolve_value — подстановка констант.
-src/xml_writer.py: to_element, to_xml — представление данных в XML.
-src/application.py: convert_file, save_xml — чтение и запись файлов.
-src/errors.py: ConfigError — ошибка со строкой и столбцом.
+Примеры находятся в папке **examples**, сценарии демонстрации — в **scripts**, тесты — в **tests**. Результаты сохраняются в **output** и исключены из Git.
 
-examples/server.cfg — конфигурация веб-сервера.
-examples/course.cfg — описание учебного курса и оценивания.
-examples/errors — намеренно ошибочные файлы.
-scripts — сценарии демонстрации.
-tests — автоматические проверки.
-output — результаты запусков, исключены из Git.
+## Документация
 
-Документация
+- [Проверка по шагам](docs/verification.md) — команды и ожидаемые результаты.
+- [Памятка для защиты](docs/defense.md) — объяснение работы и ответы на вопросы.
+- [Описание языка](docs/language.md) — синтаксис, принятые правила и формат XML.
+- [Результаты проверок](docs/check-results.md) — среда и выполненные проверки.
 
-docs/language.md — полный синтаксис, принятые правила и формат XML.
-docs/verification.md — проверка по шагам с ожидаемыми результатами.
-docs/defense.md — объяснение программы и вопросы для защиты.
+## Этапы разработки
 
-История и сдача
+| Метка | Что добавлено |
+| --- | --- |
+| [stage1](https://github.com/AlexinSecond/config-to-xml-variant31/tree/stage1) | Грамматика и синтаксический анализ |
+| [stage2](https://github.com/AlexinSecond/config-to-xml-variant31/tree/stage2) | Константы и семантические ошибки |
+| [stage3](https://github.com/AlexinSecond/config-to-xml-variant31/tree/stage3) | XML и файловый ввод-вывод |
+| [stage4](https://github.com/AlexinSecond/config-to-xml-variant31/tree/stage4) | Предметные примеры, демонстрации и документация |
 
-Разработка разделена на четыре шага, сохранённых отдельными коммитами:
-stage1 — грамматика и синтаксический анализ;
-stage2 — константы и семантические ошибки;
-stage3 — XML и файловый ввод-вывод;
-stage4 — предметные примеры, демонстрации и документация.
+Это выбранное разбиение разработки: задание не задаёт число этапов. Актуальная версия находится в ветке main. В исходном архиве дополнительно есть самостоятельные копии stages/stage1–stage4; в репозитории версии доступны по меткам выше.
 
-Это выбранное разбиение разработки: задание не задаёт число этапов.
-Финальная версия находится в main. В комплекте есть отдельные копии
-stages/stage1 ... stages/stage4 для просмотра предыдущих версий.
+Посмотреть историю:
 
-    git log --oneline --decorate
+```powershell
+git log --oneline --decorate
+```
 
-Для сдачи нужен публичный Git-репозиторий и ссылка на него в СДО.
-Создайте отдельный пустой репозиторий config-to-xml-variant31.
-Если он создан в аккаунте AlexinSecond, из папки проекта выполните:
+Работа выполнена по варианту 31, страницы 64–65 сборника домашних заданий. Для сдачи используется ссылка на [публичный репозиторий](https://github.com/AlexinSecond/config-to-xml-variant31).
 
-    git remote add origin https://github.com/AlexinSecond/config-to-xml-variant31.git
-    git push -u origin main --tags
+## Linux и macOS
 
-В готовой папке уже есть история Git. Повторно создавать коммиты этапов
-не нужно. Публикуйте папку config-to-xml-variant31, а не весь комплект.
-Автоматическая публикация на GitHub не выполнялась.
+```sh
+sh setup.sh
+sh run.sh -i examples/server.cfg -o output/server.xml
+.venv/bin/python -m unittest discover -s tests -v
+sh scripts/demo.sh
+.venv/bin/python scripts/demo_errors.py
+```
+
+Основные проверки выполнены в Windows. Для сценариев Linux/macOS проверен синтаксис оболочки; запуск на этих системах не выполнялся.
